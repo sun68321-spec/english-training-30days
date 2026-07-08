@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>英语听说训练 · 长期计划</title>
+<style>
+:root{--bg:#0b1120;--card:#131c31;--border:#1e2d4a;--text:#e2e8f0;--sub:#94a3b8;--muted:#5f6d84;--accent:#38bdf8;--green:#4ade80;--orange:#fb923c;--red:#f87171;--purple:#a78bfa;--yellow:#fbbf24;--l1:#4ade80;--l2:#38bdf8;--l3:#a78bfa;--l4:#fb923c;--l5:#f472b6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+.container{max-width:880px;margin:0 auto;padding:18px}
+.header{text-align:center;padding:32px 0 20px}
+.header h1{font-size:1.7em;margin-bottom:4px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .sub{color:var(--sub);font-size:.95em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat-card .num{font-size:1.6em;font-weight:700}
+.stat-card .label{font-size:.72em;color:var(--sub);margin-top:2px}
+.stat-card.hours .num{color:var(--accent)}
+.stat-card.level .num{color:var(--purple)}
+.stat-card.streak .num{color:var(--orange)}
+.stat-card.milestone .num{color:var(--green);font-size:1.2em}
+.progress-wrap{background:var(--border);border-radius:8px;height:8px;margin:4px 0 10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:8px;transition:.4s}
+.tabs{display:flex;gap:3px;margin-bottom:14px;background:var(--card);border-radius:10px;padding:3px}
+.tab-btn{flex:1;padding:10px 6px;border:none;background:transparent;color:var(--sub);border-radius:8px;cursor:pointer;font-size:.85em;transition:.2s;font-family:inherit}
+.tab-btn:hover{color:var(--text);background:#ffffff06}
+.tab-btn.active{background:var(--accent);color:#0b1120;font-weight:600}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:12px}
+.card h2{font-size:1.1em;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.card h3{font-size:.95em;margin:12px 0 6px;color:var(--accent)}
+.session{border-left:3px solid var(--accent);padding:10px 14px;margin:8px 0;background:#ffffff04;border-radius:0 8px 8px 0}
+.session.morning{border-left-color:var(--yellow)}
+.session.evening{border-left-color:var(--purple)}
+.session h4{font-size:.88em;margin-bottom:2px}
+.session .task-list{list-style:none}
+.session .task-list li{padding:4px 0;display:flex;align-items:flex-start;gap:7px;font-size:.84em}
+.check{width:18px;height:18px;min-width:18px;border:2px solid var(--border);border-radius:50%;cursor:pointer;margin-top:3px;transition:.2s;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--green)}
+.check.done{background:var(--green);border-color:var(--green);color:#0b1120}
+.time-tag{background:var(--border);padding:1px 7px;border-radius:8px;font-size:.7em;color:var(--sub);white-space:nowrap}
+.lvl-badge{display:inline-block;padding:3px 11px;border-radius:16px;font-size:.75em;font-weight:600}
+.lvl-badge.l1{background:var(--l1);color:#0b1120}
+.lvl-badge.l2{background:var(--l2);color:#0b1120}
+.lvl-badge.l3{background:var(--l3);color:#0b1120}
+.lvl-badge.l4{background:var(--l4);color:#0b1120}
+.lvl-badge.l5{background:var(--l5);color:#0b1120}
+.prompt-box{background:#0a0f1a;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:"SF Mono",Consolas,monospace;font-size:.8em;color:var(--green);white-space:pre-wrap;line-height:1.5;position:relative;margin:6px 0;max-height:160px;overflow-y:auto}
+.copy-btn{position:absolute;top:6px;right:6px;background:var(--card);border:1px solid var(--border);color:var(--sub);padding:3px 9px;border-radius:5px;cursor:pointer;font-size:.7em;font-family:inherit;z-index:1}
+.copy-btn:hover{color:var(--text);border-color:var(--accent)}
+.btn{padding:9px 18px;border-radius:7px;border:none;cursor:pointer;font-size:.85em;font-weight:600;transition:.2s;font-family:inherit}
+.btn-primary{background:var(--accent);color:#0b1120}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:var(--border);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:.75em}
+.btn-done{padding:12px 24px;font-size:.95em}
+.milestone-bar{display:flex;align-items:center;gap:0;margin:16px 0;font-size:.75em;position:relative}
+.ms-dot{width:12px;height:12px;border-radius:50%;background:var(--border);z-index:1;transition:.3s}
+.ms-dot.reached{background:var(--green);box-shadow:0 0 8px var(--green)}
+.ms-line{flex:1;height:2px;background:var(--border);transition:.3s}
+.ms-line.reached{background:var(--green)}
+.ms-label{position:absolute;top:16px;transform:translateX(-50%);white-space:nowrap;font-size:.75em;color:var(--muted)}
+.vocab-table{width:100%;border-collapse:collapse;font-size:.8em}
+.vocab-table th{text-align:left;padding:7px 5px;border-bottom:2px solid var(--border);color:var(--accent);font-size:.78em}
+.vocab-table td{padding:6px 5px;border-bottom:1px solid var(--border)}
+.vocab-table tr:hover td{background:#ffffff04}
+.collapse-header{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center}
+.collapse-body{display:none;margin-top:8px}.collapse-body.open{display:block}
+.collapse-arrow{transition:.2s;font-size:.75em}.collapse-arrow.open{transform:rotate(90deg)}
+.material-item{background:#ffffff04;border:1px solid var(--border);border-radius:7px;padding:10px;margin:5px 0;cursor:pointer;transition:.2s}
+.material-item:hover{border-color:var(--accent)}
+.material-item .mt{font-weight:600;font-size:.88em}
+.material-item .md{font-size:.78em;color:var(--sub);margin-top:2px}
+.material-item .ml{font-size:.74em;color:var(--accent);margin-top:1px}
+.scenario-card{background:#ffffff04;border:1px solid var(--border);border-radius:7px;padding:12px;margin:5px 0}
+.scenario-card h4{font-size:.88em;margin-bottom:1px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--green);color:#0b1120;padding:10px 22px;border-radius:18px;font-weight:600;font-size:.85em;opacity:0;transition:.3s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+.setup-form input{width:100%;padding:10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.88em;margin:6px 0;font-family:inherit}
+.setup-form input:focus{border-color:var(--accent);outline:none}
+.accent{color:var(--accent)}.green{color:var(--green)}.orange{color:var(--orange)}.muted{color:var(--muted)}
+.timeline{position:relative;padding-left:16px}
+.timeline::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item::before{content:'';position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.tl-item .tlt{font-weight:600;font-size:.9em;margin-bottom:2px}
+.tl-item .tld{font-size:.8em;color:var(--sub)}
+.minimal-pair{display:inline-block;padding:6px 12px;margin:3px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-size:.82em}
+.minimal-pair .a{color:var(--green)}.minimal-pair .b{color:var(--red)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.tabs{flex-wrap:wrap}.tab-btn{font-size:.76em;padding:9px 4px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>🎯 英语听说训练 · 长期计划</h1>
+  <p class="sub">宠物食品/零食设备外贸 | 每天2小时 | 按累计学习时长升级</p>
+</div>
+
+<div class="stats">
+  <div class="stat-card hours"><div class="num" id="statHours">0</div><div class="label">累计学习小时</div></div>
+  <div class="stat-card level"><div class="num" id="statLevel">Lv.1</div><div class="label">当前等级</div></div>
+  <div class="stat-card streak"><div class="num" id="statStreak">0</div><div class="label">连续打卡天数</div></div>
+  <div class="stat-card milestone"><div class="num" id="statNext">100h</div><div class="label">下一里程碑</div></div>
+</div>
+
+<!-- Milestone bar -->
+<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:12px;">
+  <p style="font-size:.8em;color:var(--sub);margin-bottom:10px;">📍 学习里程（2小时/天 ≈ 每月60小时）</p>
+  <div class="milestone-bar" style="padding:0 8px 30px;">
+    <div style="position:relative;display:flex;align-items:center;flex:1;">
+      <div class="ms-dot reached" id="ms0" style="position:relative;"><span class="ms-label" style="left:0;">0h<br>起点</span></div>
+      <div class="ms-line reached" id="msl0"></div>
+      <div class="ms-dot" id="ms1" style="position:relative;"><span class="ms-label">100h<br>~2月</span></div>
+      <div class="ms-line" id="msl1"></div>
+      <div class="ms-dot" id="ms2" style="position:relative;"><span class="ms-label">300h<br>~5月</span></div>
+      <div class="ms-line" id="msl2"></div>
+      <div class="ms-dot" id="ms3" style="position:relative;"><span class="ms-label">600h<br>~10月</span></div>
+      <div class="ms-line" id="msl3"></div>
+      <div class="ms-dot" id="ms4" style="position:relative;"><span class="ms-label">1000h<br>~1.4年</span></div>
+      <div class="ms-line" id="msl4"></div>
+      <div class="ms-dot" id="ms5" style="position:relative;"><span class="ms-label">2000h<br>~2.7年</span></div>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--accent),var(--purple));"></div></div>
+  <p style="text-align:center;font-size:.75em;color:var(--muted);margin-top:4px;" id="progressText">距离下一级还需 100 小时</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="today">📋 今日训练</button>
+  <button class="tab-btn" data-tab="roadmap">🗺️ 长期路线</button>
+  <button class="tab-btn" data-tab="materials">📚 材料库</button>
+  <button class="tab-btn" data-tab="track">📊 记录</button>
+</div>
+
+<!-- ==================== TAB: 今日训练 ==================== -->
+<div class="tab-content active" id="tab-today">
+
+<div id="setupBanner" class="card" style="display:none">
+  <h2>⚙️ 初始化</h2>
+  <div class="setup-form">
+    <label>从哪天开始？（默认今天）</label>
+    <input type="date" id="startDate">
+    <button class="btn btn-primary" onclick="saveStart()" style="margin-top:8px;">🚀 开始训练</button>
+  </div>
+</div>
+
+<div id="levelExplain" class="card" style="display:none">
+  <h2 id="levelTitle">📌 你当前：Lv.1 · 声音适应期</h2>
+  <p style="font-size:.84em;color:var(--sub);" id="levelDesc"></p>
+  <div style="display:flex;gap:8px;margin-top:8px;font-size:.78em;flex-wrap:wrap;" id="levelTags"></div>
+</div>
+
+<div class="card" id="dayInfo" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div>
+      <h2 style="margin:0">📅 <span id="dayLabel">Day 1</span></h2>
+      <p style="color:var(--sub);font-size:.8em;margin-top:2px" id="dayDate"></p>
+    </div>
+    <button class="btn btn-primary btn-done" id="dayDoneBtn" onclick="markDone()">✅ 今日2小时完成</button>
+  </div>
+  <p style="color:var(--accent);font-size:.8em;margin-top:4px;">⏱ 今日目标：累计输入+跟读 2小时 | <span id="todayFocus"></span></p>
+</div>
+
+<!-- 第1小时：输入 -->
+<div class="card" id="morningCard" style="display:none">
+  <h2>⏰ 第1小时 · 听力输入</h2>
+  <div class="session morning">
+    <h4>📺 看视频（25分钟）</h4>
+    <ul class="task-list">
+      <li><span class="check" data-task="t1"></span>开<strong>英文字幕</strong>，完整看一遍。不暂停不查词。<span id="t1detail"></span></li>
+      <li><span class="check" data-task="t2"></span>第2遍<strong>关字幕</strong>，只看画面听声音，脑中想画面不翻译。</li>
+    </ul>
+  </div>
+  <div class="session morning">
+    <h4>🗣️ 影子跟读（25分钟）</h4>
+    <ul class="task-list">
+      <li><span class="check" data-task="t3"></span>同一个视频放第3遍。听一句 → 暂停 → <strong>模仿声音</strong>说出来。</li>
+      <li><span class="check" data-task="t4"></span>重复跟读直到跟得上原速。同一句至少跟<strong>5遍</strong>。</li>
+      <li><span class="check" data-task="t5"></span>录一段自己的跟读，和原音对比，感受差别。</li>
+    </ul>
+  </div>
+  <div class="session morning">
+    <h4>👂 纯听（10分钟）</h4>
+    <ul class="task-list">
+      <li><span class="check" data-task="t6"></span>闭眼只听，脑中过画面。<span id="t6detail"></span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- 第2小时：输出 -->
+<div class="card" id="eveningCard" style="display:none">
+  <h2>⏰ 第2小时 · 口腔训练</h2>
+  <div class="session evening">
+    <h4>🔄 复习早晨内容（15分钟）</h4>
+    <ul class="task-list">
+      <li><span class="check" data-task="e1"></span>早晨的视频再跟读一遍。不开字幕，看能跟上多少。</li>
+    </ul>
+  </div>
+  <div class="session evening" id="eStep2">
+    <h4 id="e2title">🤖 AI练习（30分钟）</h4>
+    <ul class="task-list" id="e2tasks"></ul>
+  </div>
+  <div class="session evening">
+    <h4>📝 口腔收尾（15分钟）</h4>
+    <ul class="task-list">
+      <li><span class="check" data-task="e6"></span>把今天的5个重点句子<strong>大声读出来</strong>，每个10遍。要出声，不要默读。</li>
+      <li><span class="check" data-task="e7"></span><span id="e7detail"></span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" id="promptCard" style="display:none">
+  <h2>💬 今日AI提示词 <button class="btn btn-sm btn-secondary" onclick="copyPrompt()" style="margin-left:8px">📋 复制</button></h2>
+  <div class="prompt-box" id="todayPrompt"></div>
+  <p style="font-size:.74em;color:var(--muted);margin-top:6px" id="promptNote"></p>
+</div>
+
+<div class="card" id="phonemeCard" style="display:none">
+  <h2>🔊 今日发音练习（中国人最难的几个音）</h2>
+  <p style="font-size:.8em;color:var(--sub);margin-bottom:8px;">跟着视频里的发音，刻意感受嘴巴的不同位置。每天练一组，循环进行。</p>
+  <div id="phonemeContent"></div>
+</div>
+
+<div class="card" id="phraseCard" style="display:none">
+  <h2>📝 今日5句话（出声读10遍）</h2>
+  <div id="todayPhrases"></div>
+</div>
+
+</div><!-- /tab-today -->
+
+<!-- ==================== TAB: 长期路线 ==================== -->
+<div class="tab-content" id="tab-roadmap">
+  <div class="card">
+    <h2>🗺️ 五级进阶体系</h2>
+    <p style="font-size:.82em;color:var(--sub);margin-bottom:14px;">研究数据：每天2小时积极听力，约8个月达到听力突破（500小时），约1.4年达到基本流利（1000小时）。</p>
+    <div class="timeline">
+      <div class="tl-item"><div class="tlt"><span class="lvl-badge l1">Lv.1</span> 0-100小时 · 声音适应期（约2个月）</div><div class="tld"><strong>目标：</strong>适应英语声音，听到简单句不再恐惧。<br><strong>做什么：</strong>Peppa Pig 级别视频 + 影子跟读。AI只用来读句子你跟读，不做对话。<br><strong>不说：</strong>这个阶段不强迫开口对话。<br><strong>标志：</strong>能听懂 Peppa Pig 70%以上。</div></div>
+      <div class="tl-item"><div class="tlt"><span class="lvl-badge l2">Lv.2</span> 100-300小时 · 语感建立期（约3-5个月）</div><div class="tld"><strong>目标：</strong>听懂70%慢速日常对话，能说简单句。<br><strong>做什么：</strong>Easy English → Extra English。AI开始简单一问一答。<br><strong>标志：</strong>听到简单句脑中有画面，不再逐词翻译。能用3-5个词回答问题。</div></div>
+      <div class="tl-item"><div class="tlt"><span class="lvl-badge l3">Lv.3</span> 300-600小时 · 突破期（约5-10个月）</div><div class="tld"><strong>目标：</strong>听懂60-70%正常语速日常对话和慢速商务英语。<br><strong>做什么：</strong>商务英语视频 + 产品介绍练习。AI做简单场景对话。<br><strong>标志：</strong>这是研究验证的"突破阈值"——开始能听懂正常语速的核心意思。</div></div>
+      <div class="tl-item"><div class="tlt"><span class="lvl-badge l4">Lv.4</span> 600-1000小时 · 实战期（约10个月-1.4年）</div><div class="tld"><strong>目标：</strong>跟客户电话/视频沟通不慌，能磕绊但完整交流。<br><strong>做什么：</strong>AI扮演客户模拟真实场景。真实工厂参观/展会视频。<br><strong>标志：</strong>能跟AI客户完成询盘→报价→谈判的完整对话。</div></div>
+      <div class="tl-item"><div class="tlt"><span class="lvl-badge l5">Lv.5</span> 1000小时+ · 流利期（约1.4年+）</div><div class="tld"><strong>目标：</strong>能听懂75-80%正常语速内容，能流畅表达。<br><strong>做什么：</strong>正常语速播客、纪录片、真实客户电话。持续维护。<br><strong>标志：</strong>跟真实客户打电话不再紧张，多数内容直接理解。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔬 这套方案为什么有效（研究依据）</h2>
+    <table class="vocab-table"><tbody>
+      <tr><td><strong>可理解输入</strong><br><span style="font-size:.8em;color:var(--sub)">Krashen 输入假说</span></td><td>听你<strong>能懂70-80%</strong>的内容，大脑自动习得语言。听不懂的内容=无效输入。所以从 Peppa Pig 开始，不是 BBC。</td></tr>
+      <tr><td><strong>影子跟读</strong><br><span style="font-size:.8em;color:var(--sub)">2024年多项研究验证</span></td><td>重复跟读<strong>5次以上</strong>显著提升听音辨音能力。模仿声音（不是读文字）训练大脑的"英语→声音→理解"通路。</td></tr>
+      <tr><td><strong>不强迫过早开口</strong><br><span style="font-size:.8em;color:var(--sub)">"沉默期"理论</span></td><td>听力不够就强迫口语=大脑走翻译路径=越说越差。先输入够了（300小时+），输出自然容易。</td></tr>
+      <tr><td><strong>发音刻意练习</strong><br><span style="font-size:.8em;color:var(--sub)">针对中文母语者</span></td><td>中文没有 /θ/ /ð/ /æ/ 等音。如果自己发不准，就听不出来。每天练一组最小对比对（minimal pairs），打通耳朵和嘴巴的连接。</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ==================== TAB: 材料库 ==================== -->
+<div class="tab-content" id="tab-materials">
+  <div class="card">
+    <h2>🎬 各等级推荐材料</h2>
+    <div class="collapse-header" onclick="toggleCollapse(this)"><h3 style="margin:0"><span class="lvl-badge l1">Lv.1</span> 0-100h 材料</h3><span class="collapse-arrow">▶</span></div>
+    <div class="collapse-body">
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=peppa+pig+english+full+episodes')"><div class="mt">Peppa Pig 英文版</div><div class="md">语速100词/分钟 | 每集5分钟 | B站搜"小猪佩奇英文版"</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=english+singsing+dialogue')"><div class="mt">English Singsing - Dialogue</div><div class="md">更简单的入门对话 | 画面清晰 | 适合最开始的10小时</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@easyenglish551')"><div class="mt">Easy English</div><div class="md">日常场景对话 | 有字幕 | 语速慢</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><h3 style="margin:0"><span class="lvl-badge l2">Lv.2</span> 100-300h 材料</h3><span class="collapse-arrow">▶</span></div>
+    <div class="collapse-body">
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=extra+english+episode+1')"><div class="mt">Extra English</div><div class="md">30集情景喜剧 | B站可搜 | 专为学习者制作</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@EnglishAddict')"><div class="mt">English Addict with Mr Steve</div><div class="md">英国大叔慢速直播 | 真实英语交流感</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@rachelsenglish')"><div class="mt">Rachel's English</div><div class="md">美式发音详解 | 连读弱读 | 听懂美音的关键</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><h3 style="margin:0"><span class="lvl-badge l3">Lv.3</span> 300-600h 材料</h3><span class="collapse-arrow">▶</span></div>
+    <div class="collapse-body">
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@SpeakEnglishWithVanessa')"><div class="mt">Speak English With Vanessa</div><div class="md">美音 | 日常+商务 | 语速适中</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@BusinessEnglishPod')"><div class="mt">Business English Pod</div><div class="md">会议/电话/谈判 | 外贸人核心资源</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/@bbclearningenglish')"><div class="mt">BBC 6 Minute English</div><div class="md">每集6分钟 | 慢速 | 有文本</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><h3 style="margin:0"><span class="lvl-badge l4">Lv.4</span> 600-1000h 材料</h3><span class="collapse-arrow">▶</span></div>
+    <div class="collapse-body">
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=factory+tour+food+processing')"><div class="mt">工厂参观视频</div><div class="md">搜 "factory tour food processing" / "pet food factory"</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=trade+show+english+conversation')"><div class="mt">展会英语对话</div><div class="md">搜 "trade show English" / "exhibition business meeting"</div></div>
+      <div class="material-item" onclick="window.open('https://www.youtube.com/results?search_query=how+its+made+snacks')"><div class="mt">How It's Made 系列</div><div class="md">零食/食品生产线 | 真实语速 | 画面辅助</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 工作核心30词</h2>
+    <table class="vocab-table">
+      <thead><tr><th>英语</th><th>中文</th><th>场景</th></tr></thead><tbody>
+        <tr><td>inquiry</td><td>询盘</td><td>客户第一次联系</td></tr>
+        <tr><td>quotation / quote</td><td>报价</td><td>"Send me your quotation."</td></tr>
+        <tr><td>lead time</td><td>交期</td><td>"What's your lead time?"</td></tr>
+        <tr><td>MOQ</td><td>最小起订量</td><td>"What's your MOQ?"</td></tr>
+        <tr><td>shipment</td><td>发货</td><td>"When can you make shipment?"</td></tr>
+        <tr><td>deposit / balance</td><td>定金/尾款</td><td>"30% deposit, 70% balance."</td></tr>
+        <tr><td>warranty</td><td>保修</td><td>"One-year warranty."</td></tr>
+        <tr><td>FOB / CIF</td><td>离岸价/到岸价</td><td>"Is this FOB or CIF?"</td></tr>
+        <tr><td>OEM</td><td>贴牌</td><td>"Can you put our logo?"</td></tr>
+        <tr><td>specification</td><td>规格</td><td>"Check the specifications."</td></tr>
+        <tr><td>capacity</td><td>产能</td><td>"500 kg per hour."</td></tr>
+        <tr><td>stainless steel</td><td>不锈钢</td><td>"All parts are SS304."</td></tr>
+        <tr><td>extruder</td><td>挤出机</td><td>"Twin-screw extruder."</td></tr>
+        <tr><td>twin-screw</td><td>双螺杆</td><td>"Twin-screw is better."</td></tr>
+        <tr><td>dryer</td><td>干燥机</td><td>"Microwave or hot air?"</td></tr>
+        <tr><td>packaging machine</td><td>包装机</td><td>"Line includes packaging."</td></tr>
+        <tr><td>PLC / touch screen</td><td>PLC/触摸屏</td><td>"PLC controlled, easy."</td></tr>
+        <tr><td>installation</td><td>安装</td><td>"Send engineers for install."</td></tr>
+        <tr><td>spare parts</td><td>备件</td><td>"Keep spare parts."</td></tr>
+        <tr><td>turnkey</td><td>交钥匙</td><td>"Turnkey solutions."</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🆘 救场5句</h2>
+    <table class="vocab-table"><tbody>
+      <tr><td><strong>Sorry, could you say that again?</strong></td><td>没听清，能再说一遍吗</td></tr>
+      <tr><td><strong>Could you speak a bit slower?</strong></td><td>能说慢一点吗</td></tr>
+      <tr><td><strong>I didn't catch that.</strong></td><td>我没听清</td></tr>
+      <tr><td><strong>Let me check and get back to you.</strong></td><td>我确认后回复你（万能拖延句）</td></tr>
+      <tr><td><strong>Can you spell that for me?</strong></td><td>能拼写一下吗</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>🎭 外贸场景对话（Lv.4用）</h2>
+    <div id="scenarioList"></div>
+  </div>
+</div>
+
+<!-- ==================== TAB: 记录 ==================== -->
+<div class="tab-content" id="tab-track">
+  <div class="card">
+    <h2>📊 学习记录</h2>
+    <div id="trackSummary"></div>
+  </div>
+  <div class="card">
+    <h2>🔄 重置</h2>
+    <button class="btn btn-secondary" onclick="resetAll()">🔄 从头开始</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+var LEVELS = [
+  {lv:1,name:'声音适应期',badge:'l1',hrs:[0,100],color:'var(--l1)',
+   desc:'你现在需要的是——让耳朵习惯英语的声音。不要急着开口说，先大量听。<br><strong>这个阶段的沉默是正常的，不是你的问题。</strong>',
+   video:'Peppa Pig（B站搜"小猪佩奇英文版"）每天看3-4集，每集5分钟',
+   aiMode:'跟读模式',aiTitle:'🤖 AI跟读练习（30分钟）—— 不需要对话',
+   aiTasks:'<li><span class="check" data-task="e2"></span>打开豆包/Kimi/通义千问的<strong>语音功能</strong>。</li><li><span class="check" data-task="e3"></span>复制下方的提示词，AI会<strong>一句一句读英语</strong>。</li><li><span class="check" data-task="e4"></span>AI每读一句 → 暂停AI → 你<strong>跟着模仿声音</strong>说出来。</li><li><span class="check" data-task="e5"></span>每句跟读<strong>至少5遍</strong>，顺口了再下一句。模仿的是声音，不是读文字。</li>',
+   promptNote:'💡 AI是发音教练，不是对话伙伴。AI读 → 你模仿。像有个外教在旁边带你读。',
+   focus:'建立"英语声音→画面"的直觉，不翻译',
+   podcast:'BBC 6 Minute English 当背景音（不强求听懂，只是磨耳朵）'},
+  {lv:2,name:'语感建立期',badge:'l2',hrs:[100,300],color:'var(--l2)',
+   desc:'耳朵开始适应了，能听懂慢速日常对话的大概意思。开始建立开口的信心。<br><strong>能用3-5个词回答简单问题就很好了。</strong>',
+   video:'Extra English（B站搜）+ Easy English 对话视频',
+   aiMode:'简单问答',aiTitle:'🤖 AI简单问答（30分钟）—— 一问一答',
+   aiTasks:'<li><span class="check" data-task="e2"></span>打开豆包/Kimi/通义千问的语音功能。</li><li><span class="check" data-task="e3"></span>复制下方的提示词，AI会问你简单问题。</li><li><span class="check" data-task="e4"></span>用<strong>最简单的词或短句</strong>回答。一个词也行！比如AI问"What do you do?"你说"Machines."</li><li><span class="check" data-task="e5"></span>说不出来时说"I don\'t know how to say it"，AI会教你。</li>',
+   promptNote:'💡 一问一答。AI问 → 你答。用最简单的话。一个词也行。关键是开口。',
+   focus:'用最简单的句子回答问题，建立开口信心',
+   podcast:'ESL Pod 慢速英语（通勤时听）'},
+  {lv:3,name:'突破期',badge:'l3',hrs:[300,600],color:'var(--l3)',
+   desc:'这是研究验证的"突破阈值"。到了这个阶段，你开始能听懂正常语速的核心意思。<br><strong>脑中翻译的频率明显降低，直接理解的比例升高。</strong>',
+   video:'Business English Pod + Speak English With Vanessa + BBC 6 Min English',
+   aiMode:'场景对话',aiTitle:'🤖 AI场景对话（30分钟）—— 模拟商务场景',
+   aiTasks:'<li><span class="check" data-task="e2"></span>打开豆包/Kimi/通义千问的语音功能。</li><li><span class="check" data-task="e3"></span>复制下方的提示词，AI会跟你做一个简短的商务对话。</li><li><span class="check" data-task="e4"></span>用自己的话回答，不用完整句子。说错了没关系，继续往下说。</li><li><span class="check" data-task="e5"></span>对话结束后，让AI给你反馈：哪里说得好，哪里可以改进。</li>',
+   promptNote:'💡 简单商务对话。AI扮演商务伙伴，聊产品、公司、报价。说错了没关系。',
+   focus:'能连续说3-5句话介绍产品或回答客户问题',
+   podcast:'Business English Pod 播客（通勤时听）'},
+  {lv:4,name:'实战期',badge:'l4',hrs:[600,1000],color:'var(--l4)',
+   desc:'听力开始能跟上了，口语虽然不流利但能表达意思了。可以开始模拟真实客户对话。<br><strong>这个阶段进步最快，因为你已经积累了足够的输入。</strong>',
+   video:'工厂参观/展会对话/How Its Made，真实场景真实语速',
+   aiMode:'客户模拟',aiTitle:'🤖 AI客户模拟（30分钟）—— 完整对话',
+   aiTasks:'<li><span class="check" data-task="e2"></span>打开豆包/Kimi/通义千问的语音功能。</li><li><span class="check" data-task="e3"></span>复制下方的提示词，AI扮演国外客户。</li><li><span class="check" data-task="e4"></span><strong>像真的接客户电话一样</strong>跟他对话。听不懂就用救场句。</li><li><span class="check" data-task="e5"></span>对话结束后让AI给你反馈和改进建议。</li>',
+   promptNote:'💡 完整对话。AI扮演真实客户。你像接电话一样跟他聊。大胆说，别怕错。',
+   focus:'能完整走完询盘→报价→谈判→成交的对话流程',
+   podcast:'正常语速商务播客 + 真实客户通话录音（如有）'},
+  {lv:5,name:'流利期',badge:'l5',hrs:[1000,9999],color:'var(--l5)',
+   desc:'能听懂75-80%正常语速的内容。跟客户电话不再紧张。持续维护，保持水平。<br><strong>听力基本够用了，口语还需要继续打磨。</strong>',
+   video:'正常语速英文内容：YouTube、Netflix、纪录片、新闻。无字幕看。',
+   aiMode:'自由对话',aiTitle:'🤖 AI自由对话（30分钟）—— 保持水平',
+   aiTasks:'<li><span class="check" data-task="e2"></span>跟AI进行任何话题的自由对话。</li><li><span class="check" data-task="e3"></span>着重练习：不同口音（印度/非洲/东南亚）、快速反应、复杂话题。</li><li><span class="check" data-task="e4"></span>定期模拟不同国家的客户，适应各种口音。</li>',
+   promptNote:'💡 自由对话。重点适应不同口音和快速反应。保持水平不退化。',
+   focus:'适应各种口音，快速反应，复杂话题表达',
+   podcast:'The Tim Ferriss Show, HBR IdeaCast, How I Built This'},
+];
+
+// Chinese-speaker phoneme pairs (the hardest sounds)
+var PHONEMES = [
+  {title:'/ɪ/ vs /iː/ — ship vs sheep',pairs:[['ship','sheep'],['sit','seat'],['bit','beat'],['fill','feel'],['live','leave']],tip:'/ɪ/ 嘴巴放松，短促。 /iː/ 嘴巴紧张，拉长。中文没有这个区别。'},
+  {title:'/æ/ vs /e/ — bad vs bed',pairs:[['bad','bed'],['man','men'],['pan','pen'],['sat','set'],['dad','dead']],tip:'/æ/ 嘴巴张大，像要咬苹果。 /e/ 嘴巴小一点。'},
+  {title:'/θ/ vs /s/ — think vs sink',pairs:[['think','sink'],['thing','sing'],['thick','sick'],['thank','sank'],['mouth','mouse']],tip:'/θ/ 舌尖放在上下牙之间，吹气。中文没有这个音。'},
+  {title:'/ð/ vs /z/ — they vs say',pairs:[['they','say'],['there','zebra'],['though','zone'],['breathe','breeze'],['clothe','close']],tip:'/ð/ 和 /θ/ 嘴型一样，但声带要震动。'},
+  {title:'/v/ vs /w/ — very vs wary',pairs:[['very','wary'],['vest','west'],['vine','wine'],['veil','whale'],['vent','went']],tip:'/v/ 上牙咬下唇。 /w/ 双唇圆形。很多中国人两个都发成 w。'},
+];
+
+var SCENARIOS = [
+  {title:'客户第一次联系',country:'加拿大',desc:'客户从Alibaba找到你，想了解宠物食品挤出机。问你是不是工厂，要报价和目录。'},
+  {title:'客户要完整报价',country:'英国',desc:'客户要零食生产线的完整报价，FOB和CIF都要，问报价包含什么。'},
+  {title:'客户嫌贵你要解释',country:'巴西',desc:'你报$28,500，客户说别家$20,000。你解释为什么你的机器更贵。'},
+  {title:'谨慎的新客户',country:'尼日利亚',desc:'第一次从中国进口，问MOQ/交期/付款/保修/安装，各种问题。'},
+  {title:'客户要试订单',country:'墨西哥',desc:'客户只要一台试试，好用再订整线。谈试订单价格和售后支持。'},
+  {title:'你的产品哪里好',country:'澳大利亚',desc:'详细介绍挤出机优势、材质、功耗、寿命，跟竞品对比。'},
+  {title:'帮客户选配置',country:'埃及',desc:'客户刚入行，让你解释单螺杆vs双螺杆，帮他选最适合的。'},
+  {title:'客户要定制机器',country:'德国',desc:'压低机器高度、西班牙语界面、贴客户logo。谈OEM方案。'},
+  {title:'质量控客户',country:'美国',desc:'问材质是不是食品级、有CE/UL吗、能SGS验货吗。你要打消他的顾虑。'},
+  {title:'客户要看视频',country:'印度',desc:'要看机器运行视频再决定。安排视频通话直播机器运行。'},
+  {title:'终于要下单了',country:'南非',desc:'确认型号/价格/交期/付款，问清从下单到收货全流程。'},
+  {title:'付款方式谈不拢',country:'肯尼亚',desc:'客户坚持L/C，你建议T/T。双方协商找折中方案。'},
+  {title:'客户生气了催交期',country:'菲律宾',desc:'说好30天，35天还没发货。客户很生气，生产线在等。安抚+解决。'},
+  {title:'安排发货',country:'摩洛哥',desc:'机器好了，客户问包装/柜型/海运时间/会收到什么文件。'},
+  {title:'机器到了有问题',country:'越南',desc:'颗粒大小不均匀。远程诊断，视频通话排查。'},
+  {title:'运输损坏怎么办',country:'加纳',desc:'开箱发现控制面板撞凹了。走保险理赔流程。'},
+  {title:'紧急订备件',country:'泰国',desc:'用了两年螺杆磨损停产了。急订替换件，问价格和最快运输。'},
+  {title:'展会上终于见面',country:'迪拜',desc:'Gulfood展会，之前只通过邮件。现场看样机，谈大订单合作。'},
+  {title:'客户来工厂参观',country:'波兰',desc:'客户计划来中国，问接机/酒店/能看到什么/需要几天。'},
+  {title:'老客户介绍新客户',country:'推荐',desc:'老客户推荐了新客户。感谢老客户，跟新客户建立联系。'},
+];
+
+// ============ STATE ============
+function GS(){try{return JSON.parse(localStorage.getItem('eng2'))||{};}catch(e){return{}}}
+function SS(s){localStorage.setItem('eng2',JSON.stringify(s))}
+function getStart(){return GS().startDate}
+function getDoneDays(){return GS().done||{}}
+function getDayTasks(){return GS().tasks||{}}
+function calcHours(){
+  var d=getDoneDays();var t=0;
+  for(var k in d){if(d[k])t+=2;}
+  return t;
+}
+function calcDay(){
+  var sd=getStart();if(!sd)return 0;
+  var s=new Date(sd),n=new Date();s.setHours(0,0,0,0);n.setHours(0,0,0,0);
+  return Math.floor((n-s)/864e5)+1;
+}
+function getLevel(hrs){
+  for(var i=LEVELS.length-1;i>=0;i--){if(hrs>=LEVELS[i].hrs[0])return LEVELS[i];}
+  return LEVELS[0];
+}
+function nextMilestone(hrs){
+  for(var i=0;i<LEVELS.length;i++){if(hrs<LEVELS[i].hrs[1])return LEVELS[i].hrs[1];}
+  return LEVELS[LEVELS.length-1].hrs[1];
+}
+
+// ============ RENDER ============
+function renderAll(){
+  var sd=getStart(),day=calcDay(),hrs=calcHours(),lv=getLevel(hrs),next=nextMilestone(hrs);
+  if(!sd){S('setupBanner').style.display='block';hideAll();renderScenarios();return;}
+  S('setupBanner').style.display='none';
+
+  // Stats
+  S('statHours').textContent=hrs;
+  S('statLevel').textContent='Lv.'+lv.lv;
+  S('statStreak').textContent=calcStreak();
+  S('statNext').textContent=next+'h';
+  var progPct=lv.lv>=5?100:Math.round((hrs-lv.hrs[0])/(lv.hrs[1]-lv.hrs[0])*100);
+  S('progressBar').style.width=progPct+'%';
+  S('progressBar').style.background='linear-gradient(90deg,'+lv.color+',var(--accent))';
+  var remain=next-hrs;
+  S('progressText').textContent=remain>0?'距离下一级还需约 '+remain+' 小时（约 '+Math.ceil(remain/60)+' 个月）':'🎉 已达最高等级！';
+
+  if(day<1){showBeforeStart(sd);renderCal();renderScenarios();return;}
+  if(hrs>=LEVELS[LEVELS.length-1].hrs[1]&&lv.lv>=5){showComplete(hrs,lv);renderCal();renderScenarios();return;}
+
+  // Normal day
+  showNormal(day,sd,hrs,lv,next);
+  renderCal();renderScenarios();
+}
+
+function hideAll(){
+  S('levelExplain').style.display='none';S('dayInfo').style.display='none';
+  S('morningCard').style.display='none';S('eveningCard').style.display='none';
+  S('promptCard').style.display='none';S('phonemeCard').style.display='none';
+  S('phraseCard').style.display='none';
+}
+
+function showBeforeStart(sd){
+  S('levelExplain').style.display='none';S('dayInfo').style.display='none';
+  S('morningCard').style.display='none';S('eveningCard').style.display='none';
+  S('promptCard').style.display='none';S('phonemeCard').style.display='none';
+  S('phraseCard').style.display='none';
+  S('statHours').textContent='0';S('statLevel').textContent='Lv.1';
+  S('statNext').textContent='100h';S('statStreak').textContent='0';
+  S('progressBar').style.width='0%';S('progressBar').style.background='linear-gradient(90deg,var(--l1),var(--accent))';
+  S('progressText').textContent='距离下一级还需 100 小时（约2个月）';
+  // Update milestone dots
+  for(var i=0;i<=5;i++){var d=S('ms'+i),l=S('msl'+i);if(d)d.classList.remove('reached');if(l)l.classList.remove('reached');}
+  S('ms0').classList.add('reached');S('msl0').classList.add('reached');
+}
+
+function showComplete(hrs,lv){
+  S('levelExplain').style.display='block';S('levelExplain').querySelector('h2').textContent='🎉 已达 Lv.5 · 流利期';
+  S('levelExplain').querySelector('p').innerHTML=lv.desc;
+  S('levelExplain').querySelector('div:last-child').innerHTML='';
+  S('dayInfo').style.display='none';S('morningCard').style.display='none';
+  S('eveningCard').style.display='none';S('promptCard').style.display='none';
+  S('phonemeCard').style.display='none';S('phraseCard').style.display='none';
+}
+
+function showNormal(day,sd,hrs,lv,next){
+  // Level explain
+  S('levelExplain').style.display='block';
+  S('levelExplain').querySelector('h2').innerHTML='📌 你当前：<span class="lvl-badge '+lv.badge+'">Lv.'+lv.lv+' · '+lv.name+'</span>';
+  S('levelExplain').querySelector('p').innerHTML=lv.desc;
+  S('levelExplain').querySelector('div:last-child').innerHTML='<span class="time-tag" style="font-size:.78em">累计 '+hrs+' 小时</span><span class="time-tag" style="font-size:.78em">距下一级约 '+(next-hrs)+' 小时</span><span class="time-tag" style="font-size:.78em">AI模式：'+lv.aiMode+'</span>';
+
+  // Day info
+  S('dayInfo').style.display='block';
+  S('dayLabel').textContent='Day '+day;
+  S('dayDate').textContent=fmtDate(sd)+'开始 · 第'+day+'天';
+  S('todayFocus').textContent='🎯 今日重点：'+lv.focus;
+
+  // Done button
+  var dd=getDoneDays(),db=S('dayDoneBtn');
+  if(dd[day]){db.textContent='✅ 今日已完成';db.style.opacity='0.6';db.onclick=null;}
+  else{db.textContent='✅ 今日2小时完成';db.style.opacity='1';db.onclick=markDone;}
+
+  // Hour 1 - Morning
+  S('morningCard').style.display='block';
+  S('t1detail').innerHTML='<span class="time-tag">今日视频</span> '+lv.video;
+  S('t6detail').innerHTML='<span class="time-tag">可选</span> '+lv.podcast;
+
+  // Hour 2 - Evening
+  S('eveningCard').style.display='block';
+  S('e2title').textContent=lv.aiTitle;
+  S('e2tasks').innerHTML=lv.aiTasks;
+  S('e7detail').innerHTML='今日视频里你最喜欢的一句台词，模仿<strong>10遍</strong>录下来自己听。';
+
+  // Phrase card
+  S('phraseCard').style.display='block';
+  var phraseIdx=(day-1)%DAILY_PHRASES_ALL.length;
+  S('todayPhrases').innerHTML=DAILY_PHRASES_ALL[phraseIdx].map(function(p){
+    return '<div style="padding:4px 0;border-bottom:1px solid var(--border)"><strong style="color:var(--green)">'+p[0]+'</strong> — '+p[1]+'</div>';
+  }).join('');
+
+  // Phoneme card (always show in Lv.1-2, optional after)
+  S('phonemeCard').style.display=(lv.lv<=3)?'block':'none';
+  var phIdx=(day-1)%PHONEMES.length;
+  var ph=PHONEMES[phIdx];
+  var phHTML='<p style="font-size:.82em;color:var(--accent);margin-bottom:6px;"><strong>'+ph.title+'</strong></p>';
+  phHTML+='<p style="font-size:.78em;color:var(--sub);margin-bottom:8px;">'+ph.tip+'</p><div>';
+  ph.pairs.forEach(function(pr){
+    phHTML+='<span class="minimal-pair"><span class="a">'+pr[0]+'</span> / <span class="b">'+pr[1]+'</span></span> ';
+  });
+  phHTML+='</div><p style="font-size:.74em;color:var(--muted);margin-top:6px;">跟着今天视频里的发音感受区别。嘴巴位置不一样，声音就不一样。</p>';
+  S('phonemeContent').innerHTML=phHTML;
+
+  // Prompt
+  S('promptCard').style.display='block';
+  S('todayPrompt').textContent=buildPrompt(lv,day);
+  S('promptNote').textContent=lv.promptNote;
+
+  // Restore checks
+  restoreChecks(day);
+
+  // Milestone dots
+  updateMilestones(hrs);
+}
+
+function buildPrompt(lv,day){
+  if(lv.lv===1){
+    var pi=(day-1)%DAILY_PHRASES_ALL.length;
+    var sentences=DAILY_PHRASES_ALL[pi].map(function(p){return p[0];}).join('\n');
+    return '你是我的英语发音教练。请严格按以下步骤做：\n\n1. 一个一个读下面的句子，每读一句就停下来等我。\n2. 我跟着读完后，告诉我发音对不对。不对就示范正确发音。\n3. 每句练5遍再换下一句。\n\n今天练习的句子：\n'+sentences+'\n\n现在开始，读第一句。';
+  }else if(lv.lv===2){
+    return '你是我的英语对话练习伙伴。\n\n我是一个中国外贸业务员，卖宠物食品设备和零食加工设备。\n请用很慢的语速，一次只问一个问题。\n问题围绕：我做什么工作、我们公司做什么产品、我们的工厂在哪。\n我用最简单的词回答。我说不出来时，请给我提示。\n\n现在开始，先问我：What do you do?';
+  }else if(lv.lv===3){
+    return '你是一个友好的商务联系人。\n\n我在中国做宠物食品和零食设备的外贸。\n请用中等语速跟我做一个简短的商务对话。\n话题：介绍我们公司、我们的产品、回答关于规格和价格的问题。\n我说错了不要紧，继续对话。\n\n现在开始——你第一次联系我了解我们的产品。';
+  }else{
+    var countries=['Canada','USA','UK','Australia','Brazil','Mexico','Nigeria','Kenya','South Africa','Egypt','Germany'];
+    var c=countries[(day-1)%countries.length];
+    return '你现在是来自'+c+'的客户，对我们（中国工厂）的宠物食品/零食设备感兴趣。\n\n我生产：宠物食品挤出机、膨化零食设备、微波干燥设备。\n\n请用正常商务语速跟我对话。你要：\n• 先自我介绍\n• 问产品规格和产能\n• 问价格（FOB/CIF）\n• 问交期和MOQ\n• 尝试砍价\n• 问售后和保修\n\n像真实的客户一样自然对话。\n现在开始——你第一次联系我。';
+  }
+}
+
+var DAILY_PHRASES_ALL = [
+  // Lv.1 phrases - very simple
+  [['Hello, how are you?','你好吗'],['What are you doing?','你在做什么'],['See you later!','回头见'],['Thank you very much.','非常感谢'],['Nice to meet you.','很高兴认识你']],
+  [['Where are you from?','你从哪来'],['How old are you?','你多大了'],['What time is it?','几点了'],['Can I help you?','需要帮忙吗'],['Have a nice day!','祝你有美好一天']],
+  [['I\'m on my way.','我在路上'],['How was your day?','今天过得怎样'],['That sounds great!','听起来不错'],['I don\'t understand.','我不明白'],['Could you repeat that?','能再说一遍吗']],
+  [['What do you do?','你做什么工作'],['Do you like it here?','你喜欢这吗'],['Let me think about it.','让我想想'],['Take your time.','慢慢来'],['Keep in touch!','保持联系']],
+  // Lv.2 phrases - daily conversation
+  [['I work in foreign trade.','我做外贸'],['We sell food machines.','我们卖食品设备'],['Our factory is in China.','工厂在中国'],['Can you send me the price?','能发价格吗'],['I look forward to it.','我很期待']],
+  [['What\'s your job?','你做什么工作'],['Where is your company?','你们公司在哪'],['How much does it cost?','多少钱'],['When can you deliver?','什么时候交货'],['Please send the catalog.','请发目录']],
+  // Lv.3+ phrases - business
+  [['Could you send me your quotation?','能发报价吗'],['What\'s your lead time?','交期多久'],['We are a leading manufacturer.','我们是领先制造商'],['The price is FOB Qingdao.','价格FOB青岛'],['I look forward to working with you.','期待合作']],
+  [['What\'s your MOQ?','最小起订量'],['Can you customize the machine?','能定制吗'],['We have CE certification.','我们有CE认证'],['When can you make shipment?','什么时候发货'],['Let me check and get back to you.','确认后回复']],
+  [['Is this your best price?','最低价了吗'],['Can we visit your factory?','能参观工厂吗'],['The capacity is 500 kg/h.','产能500公斤/时'],['We provide after-sales service.','提供售后服务'],['Please keep me updated.','请保持更新']],
+  [['We\'d like to place an order.','想下单'],['How soon can you ship?','最快何时发货'],['Can you send an engineer?','能派工程师吗'],['Any update on the shipment?','发货有更新吗'],['Let\'s schedule a video call.','安排视频通话吧']],
+];
+
+function updateMilestones(hrs){
+  var milestones=[0,100,300,600,1000,2000];
+  for(var i=0;i<milestones.length;i++){
+    var d=S('ms'+i),l=S('msl'+i);
+    if(hrs>=milestones[i]){if(d)d.classList.add('reached');if(l)l.classList.add('reached');}
+    else{if(d)d.classList.remove('reached');if(l)l.classList.remove('reached');}
+  }
+}
+
+function restoreChecks(day){
+  var tasks=getDayTasks(),td=tasks[day]||{};
+  document.querySelectorAll('.check[data-task]').forEach(function(el){
+    var tid=el.dataset.task;
+    if(td[tid]){el.classList.add('done');el.textContent='✓';}
+    else{el.classList.remove('done');el.textContent='';}
+  });
+}
+
+function calcStreak(){
+  var dd=getDoneDays(),day=calcDay(),s=0;
+  for(var d=day;d>=1;d--){if(dd[d])s++;else break;}
+  return s;
+}
+
+// ============ EVENTS ============
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('check')&&e.target.dataset.task){
+    var day=calcDay();if(day<1)return;
+    var tid=e.target.dataset.task,st=GS();
+    if(!st.tasks)st.tasks={};if(!st.tasks[day])st.tasks[day]={};
+    st.tasks[day][tid]=!st.tasks[day][tid];SS(st);
+    if(st.tasks[day][tid]){e.target.classList.add('done');e.target.textContent='✓';}
+    else{e.target.classList.remove('done');e.target.textContent='';}
+  }
+});
+
+function markDone(){var day=calcDay();if(day<1)return;var st=GS();if(!st.done)st.done={};st.done[day]=true;SS(st);toast('✅ Day '+day+' 完成！累计 '+calcHours()+' 小时。继续加油！');renderAll();}
+function saveStart(){var dv=S('startDate').value;if(!dv){toast('请选择开始日期');return;}var st=GS();st.startDate=dv;SS(st);toast('🚀 训练开始！每天2小时，坚持就是胜利！');renderAll();}
+
+function renderCal(){
+  var sd=getStart(),c=S('trackSummary');if(!sd){c.innerHTML='<p style="color:var(--muted)">请先设置开始日期</p>';return;}
+  var dd=getDoneDays(),hrs=calcHours(),day=calcDay(),lv=getLevel(hrs);
+  var doneCnt=Object.keys(dd).length;
+  var html='<div style="margin-bottom:16px;"><strong>📊 总计：</strong>'+hrs+' 小时 | <strong>完成天数：</strong>'+doneCnt+' 天 | <strong>连续打卡：</strong>'+calcStreak()+' 天</div>';
+  html+='<div style="margin-bottom:8px;"><strong>当前等级：</strong><span class="lvl-badge '+lv.badge+'">Lv.'+lv.lv+' · '+lv.name+'</span></div>';
+  // Level progress bars
+  for(var i=0;i<LEVELS.length;i++){
+    var L=LEVELS[i],pct=0;if(hrs>=L.hrs[1])pct=100;else if(hrs>L.hrs[0])pct=Math.round((hrs-L.hrs[0])/(L.hrs[1]-L.hrs[0])*100);
+    html+='<div style="margin-bottom:4px;font-size:.8em">Lv.'+L.lv+' '+L.name+' ('+L.hrs[0]+'-'+L.hrs[1]+'h) <span style="color:var(--green)">'+pct+'%</span><div class="progress-wrap" style="height:4px"><div class="progress-fill" style="width:'+pct+'%;background:'+L.color+'"></div></div></div>';
+  }
+  // Simple calendar
+  html+='<div style="margin-top:16px;font-size:.8em;"><strong>📅 最近打卡：</strong></div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;">';
+  for(var d=Math.max(1,day-30);d<=day;d++){
+    var cls='cal-day';if(dd[d])cls+=' done';else if(d<day)cls+=' missed';if(d===day)cls+=' today';
+    html+='<div class="'+cls+'" style="width:28px;height:28px;font-size:.7em;display:flex;align-items:center;justify-content:center;border-radius:4px;'+(dd[d]?'background:var(--green);color:#0b1120;':d<day?'background:var(--red);opacity:.3;':'border:1px solid var(--accent);')+'">'+d+'</div>';
+  }
+  html+='</div>';
+  c.innerHTML=html;
+}
+
+function renderScenarios(){
+  var h='';SCENARIOS.forEach(function(s,i){
+    h+='<div class="scenario-card"><h4>'+s.title+' — '+s.country+'</h4><p style="font-size:.78em;color:var(--sub)">'+s.desc+'</p><button class="btn btn-sm btn-secondary" style="margin-top:4px" onclick="copyScenario('+i+')">📋 复制提示词</button></div>';
+  });S('scenarioList').innerHTML=h;
+}
+
+function copyPrompt(){copyText(S('todayPrompt').textContent)}
+function copyScenario(i){var s=SCENARIOS[i];copyText('你是来自'+s.country+'的客户。'+s.desc+'\n请用正常商务语速跟我对话。像真实客户一样自然。现在开始——你第一次联系我。');}
+function toggleCollapse(h){var b=h.nextElementSibling,a=h.querySelector('.collapse-arrow');b.classList.toggle('open');a.classList.toggle('open');}
+function resetAll(){if(confirm('确定重置所有数据？')){localStorage.removeItem('eng2');toast('已重置');renderAll();}}
+function copyText(t){if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('📋 已复制！打开AI语音App粘贴使用')});}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 已复制！');}}
+function toast(m){var t=S('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2500);}
+function S(id){return document.getElementById(id)}
+function fmtDate(d){var dt=new Date(d);return dt.getFullYear()+'年'+(dt.getMonth()+1)+'月'+dt.getDate()+'日'}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+    this.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active')});
+    S('tab-'+this.dataset.tab).classList.add('active');
+    if(this.dataset.tab==='track')renderCal();
+  });
+});
+
+S('startDate').value=new Date().toISOString().split('T')[0];
+renderAll();
+</script>
+</body>
+</html>
