@@ -342,6 +342,16 @@ body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg)
     <div id="trackSummary"></div>
   </div>
   <div class="card">
+    <h2>🔄 跨设备同步</h2>
+    <p style="font-size:.82em;color:var(--sub);margin-bottom:10px;">在一台设备上导出 → 发微信/备忘录 → 在另一台设备导入，数据就同步了。</p>
+    <button class="btn btn-primary" onclick="exportData()" style="margin-right:8px;">📤 导出数据（复制到剪贴板）</button>
+    <br><br>
+    <label style="font-size:.8em;color:var(--sub);">粘贴之前导出的数据：</label>
+    <textarea id="importField" style="width:100%;height:60px;margin:6px 0;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:8px;font-size:.78em;font-family:monospace;resize:vertical;" placeholder="把之前复制的数据粘贴到这里..."></textarea>
+    <button class="btn btn-primary" onclick="importData()">📥 导入数据</button>
+    <p style="font-size:.72em;color:var(--muted);margin-top:6px;">⚠ 导入会覆盖当前数据。操作前建议先在另一台设备导出备份。</p>
+  </div>
+  <div class="card">
     <h2>🔄 重置</h2>
     <button class="btn btn-secondary" onclick="resetAll()">🔄 从头开始</button>
   </div>
@@ -669,6 +679,8 @@ function copyPrompt(){copyText(S('todayPrompt').textContent)}
 function copyScenario(i){var s=SCENARIOS[i];copyText('你是来自'+s.country+'的客户。'+s.desc+'\n请用正常商务语速跟我对话。像真实客户一样自然。现在开始——你第一次联系我。');}
 function toggleCollapse(h){var b=h.nextElementSibling,a=h.querySelector('.collapse-arrow');b.classList.toggle('open');a.classList.toggle('open');}
 function resetAll(){if(confirm('确定重置所有数据？')){localStorage.removeItem('eng2');toast('已重置');renderAll();}}
+function exportData(){var st=GS();var exp=JSON.stringify(st);copyText(exp);toast('📤 数据已复制！发到微信/备忘录，在另一台设备导入。');}
+function importData(){var raw=S('importField').value.trim();if(!raw){toast('请先粘贴数据');return;}try{var st=JSON.parse(raw);if(!st.startDate&&!st.done){toast('数据格式不对，请检查');return;}SS(st);S('importField').value='';toast('📥 数据已导入！');renderAll();}catch(e){toast('数据格式错误，请检查是否完整复制');}}
 function copyText(t){if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('📋 已复制！打开AI语音App粘贴使用')});}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 已复制！');}}
 function toast(m){var t=S('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2500);}
 function S(id){return document.getElementById(id)}
