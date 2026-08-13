@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30天英语听说训练</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #0A0D12 0%, #1E2636 100%);
+            color: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #38BDF8, #6EE7B7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #38BDF8;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.05);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #38BDF8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-item {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-time {
+            font-size: 18px;
+            font-weight: bold;
+            color: #6EE7B7;
+        }
+
+        .task-duration {
+            font-size: 14px;
+            color: #9CA3AF;
+            background: rgba(110, 231, 183, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .task-content {
+            color: #D1D5DB;
+            line-height: 1.8;
+        }
+
+        .task-content ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .task-content li {
+            margin-bottom: 8px;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .day:active {
+            transform: scale(0.95);
+        }
+
+        .day-number {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .day.checked {
+            background: linear-gradient(135deg, #38BDF8, #6EE7B7);
+            border-color: #38BDF8;
+        }
+
+        .day.checked::after {
+            content: "✓";
+            font-size: 24px;
+            color: white;
+            position: absolute;
+        }
+
+        .day.today {
+            border-color: #E9A568;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #38BDF8, #6EE7B7);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            margin-top: 5px;
+        }
+
+        .material-box {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .material-title {
+            color: #6EE7B7;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .material-info {
+            color: #9CA3AF;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .prompt-box {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #D1D5DB;
+        }
+
+        .sentence-box {
+            background: rgba(110, 231, 183, 0.1);
+            border: 1px solid rgba(110, 231, 183, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            line-height: 1.8;
+            color: #D1D5DB;
+        }
+
+        .sentence-item {
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .week-label {
+            color: #E9A568;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tip {
+            background: rgba(233, 165, 104, 0.1);
+            border-left: 3px solid #E9A568;
+            padding: 15px;
+            border-radius: 8px;
+            color: #D1D5DB;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 15px;
+            color: #9CA3AF;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #38BDF8, #6EE7B7);
+            color: white;
+        }
+
+        .progress-indicator {
+            background: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #38BDF8, #6EE7B7);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>30天英语听说训练</h1>
+            <p style="color: #9CA3AF; margin-top: 10px;">每晚7:30-10:30，别断</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="currentDay">1</div>
+                <div class="stat-label">当前天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="streak">0</div>
+                <div class="stat-label">连续打卡</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('today')">📋 今日任务</button>
+            <button class="tab" onclick="showTab('calendar')">📊 打卡日历</button>
+            <button class="tab" onclick="showTab('materials')">📚 材料</button>
+            <button class="tab" onclick="showTab('sentences')">💬 句子</button>
+        </div>
+
+        <div id="todayTab" class="tab-content">
+            <div class="section">
+                <div class="section-title">⏰ 今日任务 - Day <span id="todayDayNumber">1</span></div>
+
+                <div id="weekLabel" class="week-label">第1周 | 慢速适应期</div>
+
+                <div class="progress-indicator">
+                    <div style="color: #9CA3AF; font-size: 14px; margin-bottom: 5px;">
+                        本周进度 <span id="weekProgress">0/7</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="weekProgressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-time">7:30-8:30 听写</div>
+                        <div class="task-duration">1小时</div>
+                    </div>
+                    <div class="task-content">
+                        <ol>
+                            <li>播一句，暂停，写下听到的每个词</li>
+                            <li>听不出再放，最多5遍，还不行就空着</li>
+                            <li>对照文本，红笔圈"认识但没听出来"的词</li>
+                            <li>这些词查发音，跟读20遍</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-time">8:30-9:30 跟读</div>
+                        <div class="task-duration">1小时</div>
+                    </div>
+                    <div class="task-content">
+                        <ol>
+                            <li>用刚才那段音频（完整5分钟）</li>
+                            <li>前30分钟：看着文本跟读</li>
+                            <li>后30分钟：不看文本跟读</li>
+                            <li>iPad录音，回听标记哪里卡了</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-time" id="task3Time">9:30-10:30 背句子+AI对话</div>
+                        <div class="task-duration">1小时</div>
+                    </div>
+                    <div class="task-content">
+                        <div id="task3Content">
+                            <p style="margin-bottom: 10px;"><strong>第1-2周（30分钟AI对话）：</strong></p>
+                            <p style="margin-bottom: 10px;">• 9:30-9:50（20分钟）：背今天的2个句子<br>• 9:50-10:20（30分钟）：AI对话<br>• 10:20-10:30（10分钟）：回看录屏</p>
+
+                            <p style="margin-top: 15px; margin-bottom: 10px;"><strong>今天背这2句：</strong></p>
+                            <div class="sentence-box" id="todaySentences">加载中...</div>
+
+                            <p style="margin-top: 15px; margin-bottom: 10px;"><strong>AI对话Prompt：</strong></p>
+                            <div class="prompt-box" id="promptBox">加载中...</div>
+                            <button class="btn" onclick="copyPrompt()">📋 复制Prompt</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="materialHint" class="tip">
+                    <strong>今天用什么材料？</strong><br>
+                    点击上方"📚 材料"查看
+                </div>
+
+                <button class="btn" onclick="checkToday()" style="margin-top: 20px;">✓ 今日打卡完成</button>
+            </div>
+        </div>
+
+        <div id="calendarTab" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">📅 30天打卡日历</div>
+                <div class="calendar" id="calendar"></div>
+                <div class="tip" style="margin-top: 20px;">
+                    <strong>重要提醒：</strong><br>
+                    • 断1天没事，断3天=白练<br>
+                    • 忙到爆的日子，最少做听写30分钟<br>
+                    • 前两周看不到效果是正常的，第3周才有感觉
+                </div>
+            </div>
+        </div>
+
+        <div id="materialsTab" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">📚 材料清单</div>
+
+                <div class="week-label">第1周（Day 1-7）- VOA慢速英语</div>
+                <div class="material-box">
+                    <div class="material-title">Day 1-3 用这个：</div>
+                    <div class="material-info">
+                        <strong>方法1（推荐）：</strong><br>
+                        每日英语听力 → 点底部"发现" → 点"VOA慢速英语" → 选"Economics Report"分类 → 随便选最新一篇3-5分钟的<br><br>
+
+                        <strong>方法2（更简单）：</strong><br>
+                        搜索框输入 <strong>"VOA Learning English"</strong> → 点进"VOA慢速英语"专辑 → 任选一篇Economics/Technology/Business相关的<br><br>
+
+                        <strong>方法3（最保险）：</strong><br>
+                        搜索 <strong>"VOA 商务"</strong> 或 <strong>"VOA 科技"</strong> → 看到能播放、有完整文本的就用<br><br>
+
+                        收藏 + 离线下载
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">Day 4-7 用这个：</div>
+                    <div class="material-info">
+                        直接搜索：<strong>"Words and Their Stories"</strong><br>
+                        这是VOA慢速的习语系列，随便选一集5分钟左右的<br><br>
+
+                        备选：搜 <strong>"VOA 习语"</strong> 或 <strong>"VOA 词汇"</strong><br><br>
+
+                        收藏 + 下载
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">怎么用：</div>
+                    <div class="material-info">
+                        • Day 1-3：同一篇听3天<br>
+                        • Day 4-7：同一篇听4天
+                    </div>
+                </div>
+
+                <div class="week-label" style="margin-top: 25px;">第2周（Day 8-14）- BBC 6 Minute English</div>
+                <div class="material-box">
+                    <div class="material-title">Day 8-10 用这个：</div>
+                    <div class="material-info">
+                        直接搜索：<strong>"BBC 6 Minute English"</strong> 或 <strong>"6分钟英语"</strong><br><br>
+
+                        会看到BBC Learning English的专辑，随便选最新一集（每集都是6分钟）<br><br>
+
+                        收藏 + 下载
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">Day 11-14 用这个：</div>
+                    <div class="material-info">
+                        再选另一集BBC 6 Minute English（不要跟Day 8-10重复）
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">怎么用：</div>
+                    <div class="material-info">
+                        • Day 8-10：第一集用3天<br>
+                        • Day 11-14：第二集用4天<br>
+                        • BBC比VOA快，听写时可以降速到0.75x
+                    </div>
+                </div>
+
+                <div class="week-label" style="margin-top: 25px;">第3周（Day 15-21）- Business English Pod</div>
+                <div class="material-box">
+                    <div class="material-title">Day 15-17 用这个：</div>
+                    <div class="material-info">
+                        搜索关键词（任选一个）：<br>
+                        • <strong>"商务英语播客"</strong><br>
+                        • <strong>"Business English Pod"</strong><br>
+                        • <strong>"电话英语"</strong> 或 <strong>"商务谈判"</strong><br>
+                        • <strong>"外贸英语对话"</strong><br><br>
+
+                        选一集8-10分钟、标题里有这些词的：<br>
+                        telephone / phone call / 电话 / negotiating / negotiation / 谈判 / prices / quotation / 报价
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">Day 18-21 用这个：</div>
+                    <div class="material-info">
+                        继续用上面的关键词搜，再选一集不同的
+                    </div>
+                </div>
+                <div class="material-box">
+                    <div class="material-title">怎么用：</div>
+                    <div class="material-info">
+                        • Day 15-17：第一集用3天<br>
+                        • Day 18-21：第二集用4天
+                    </div>
+                </div>
+
+                <div class="week-label" style="margin-top: 25px;">第4周（Day 22-28）- 回顾复习</div>
+                <div class="material-box">
+                    <div class="material-title">不用找新材料</div>
+                    <div class="material-info">
+                        回到第2周Day 11-14用的那集BBC 6 Minute English，重新听写一遍<br><br>
+                        对比第一次和第二次的错误数量，看到自己的进步
+                    </div>
+                </div>
+
+                <div class="tip" style="margin-top: 20px;">
+                    <strong>如果找不到怎么办？</strong><br>
+                    今晚试一遍搜索，遇到问题立刻问我。<br>
+                    打开每日英语听力，试着搜"VOA慢速英语"或"BBC 6 Minute English"，截图告诉我你看到了什么，我直接告诉你点哪个、用哪篇。<br><br>
+                    <strong>别自己纠结超过10分钟，找不到就问。</strong>
+                </div>
+            </div>
+        </div>
+
+        <div id="sentencesTab" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">💬 40句背完清单</div>
+
+                <div class="week-label">基础句（Day 1-10，每天2句）</div>
+                <div class="sentence-box" id="basicSentences">
+1. Let me introduce our company first.<br>
+2. We specialize in pet food extrusion equipment.<br>
+3. Our capacity ranges from 100kg to 2000kg per hour.<br>
+4. The price depends on the configuration.<br>
+5. Could you please tell me more about your requirements?<br><br>
+
+6. Sorry, could you repeat that more slowly?<br>
+7. Let me make sure I understand correctly.<br>
+8. That's a good question, let me think for a moment.<br>
+9. I need to check with my technical team.<br>
+10. I'll send you the detailed specification by email.<br><br>
+
+11. Our delivery time is usually 60-90 days.<br>
+12. We provide 1 year warranty and lifetime technical support.<br>
+13. We accept 30% deposit and 70% before shipment.<br>
+14. Yes, we can customize according to your needs.<br>
+15. We have clients in over 50 countries.<br><br>
+
+16. Would you like to visit our factory?<br>
+17. I can arrange a video call with our engineer.<br>
+18. Let me confirm the details and get back to you.<br>
+19. Is there anything else you'd like to know?<br>
+20. Thank you for your interest in our products.
+                </div>
+
+                <div class="week-label" style="margin-top: 25px;">进阶句（Day 11-20，每天2句）</div>
+                <div class="sentence-box" id="advancedSentences">
+21. The machine uses a twin-screw extruder system.<br>
+22. You can adjust the particle size from 1mm to 10mm.<br>
+23. It can process various raw materials like fish meal, chicken, and grains.<br>
+24. The power consumption is approximately 80kw per hour.<br>
+25. We offer free installation and training at your factory.<br><br>
+
+26. I understand your concern about the quality.<br>
+27. We have been in this industry for over 15 years.<br>
+28. Our equipment has CE and ISO certification.<br>
+29. The spare parts are easy to get and reasonably priced.<br>
+30. We can provide references from your country.<br><br>
+
+31. Regarding the price, let me explain the breakdown.<br>
+32. This includes the main machine, dryer, and cooling system.<br>
+33. The shipping cost to your port is approximately $3000.<br>
+34. We can discuss payment terms that work for both of us.<br>
+35. If you order before the end of this month, we can offer a 5% discount.<br><br>
+
+36. When would be a good time for you to visit?<br>
+37. We can arrange airport pickup and hotel accommodation.<br>
+38. Our factory is located about 30 minutes from the airport.<br>
+39. I'll prepare all the technical documents for your review.<br>
+40. Looking forward to working with you.
+                </div>
+
+                <div class="tip" style="margin-top: 20px;">
+                    <strong>怎么背：</strong><br>
+                    每天背2句，出声背，录音回听。不是默背，要练嘴的肌肉记忆。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sentences array
+        const sentences = [
+            "Let me introduce our company first.",
+            "We specialize in pet food extrusion equipment.",
+            "Our capacity ranges from 100kg to 2000kg per hour.",
+            "The price depends on the configuration.",
+            "Could you please tell me more about your requirements?",
+            "Sorry, could you repeat that more slowly?",
+            "Let me make sure I understand correctly.",
+            "That's a good question, let me think for a moment.",
+            "I need to check with my technical team.",
+            "I'll send you the detailed specification by email.",
+            "Our delivery time is usually 60-90 days.",
+            "We provide 1 year warranty and lifetime technical support.",
+            "We accept 30% deposit and 70% before shipment.",
+            "Yes, we can customize according to your needs.",
+            "We have clients in over 50 countries.",
+            "Would you like to visit our factory?",
+            "I can arrange a video call with our engineer.",
+            "Let me confirm the details and get back to you.",
+            "Is there anything else you'd like to know?",
+            "Thank you for your interest in our products.",
+            "The machine uses a twin-screw extruder system.",
+            "You can adjust the particle size from 1mm to 10mm.",
+            "It can process various raw materials like fish meal, chicken, and grains.",
+            "The power consumption is approximately 80kw per hour.",
+            "We offer free installation and training at your factory.",
+            "I understand your concern about the quality.",
+            "We have been in this industry for over 15 years.",
+            "Our equipment has CE and ISO certification.",
+            "The spare parts are easy to get and reasonably priced.",
+            "We can provide references from your country.",
+            "Regarding the price, let me explain the breakdown.",
+            "This includes the main machine, dryer, and cooling system.",
+            "The shipping cost to your port is approximately $3000.",
+            "We can discuss payment terms that work for both of us.",
+            "If you order before the end of this month, we can offer a 5% discount.",
+            "When would be a good time for you to visit?",
+            "We can arrange airport pickup and hotel accommodation.",
+            "Our factory is located about 30 minutes from the airport.",
+            "I'll prepare all the technical documents for your review.",
+            "Looking forward to working with you."
+        ];
+
+        // AI Prompts
+        const prompts = {
+            week1: `你是印度客户Raj，但我英语口语很差，刚开始练。
+
+要求：
+1. 每次只问1个简单问题，等我回答
+2. 我回答后，你先用【】指出我的错误，再继续
+3. 如果我卡住超过10秒，你用【】提示我可以怎么说
+4. 语速很慢，像跟小学生说话一样
+
+问这些问题（一次一个）：
+- What does your company do?
+- What is the capacity of your machine?
+- Can you give me a rough price?
+- How long is the delivery time?
+
+现在问第一个问题，等我回答。`,
+
+            week2: `你是印度客户Raj，但我英语口语还不太好。
+
+要求：
+1. 每次只问1个问题，等我回答
+2. 我回答后，你用【】指出我的错误
+3. 语速慢一点但别太慢
+
+问这些（一次一个）：
+- What raw materials can your machine process?
+- What is the voltage requirement?
+- How many workers are needed to operate?
+- Do you provide installation service?
+
+现在问第一个。`,
+
+            week3: `你是印尼客户Budi，我们已经聊过基本信息。
+
+现在你要确认技术细节。我口语还不太好，所以：
+
+要求：
+1. 一次问1个问题，我回答后再问下一个
+2. 语速正常但清晰
+3. 我说错了用【】指出
+4. 我卡住了给提示
+
+问这些（一个一个来）：
+1. 螺杆直径多少
+2. 能做浮水料和沉水料吗
+3. 电压是多少
+4. 需要几个工人操作
+5. 能做哪些原料
+
+现在开始问第一个。`,
+
+            week4: `你是澳大利亚客户David，我们从头走一遍完整流程。
+
+分三个阶段，每个阶段12-15分钟：
+
+第一阶段：询盘
+- 问我们是做什么的
+- 问产量和价格
+
+第二阶段：技术确认
+- 问技术细节
+- 问配置和电压
+
+第三阶段：谈价格
+- 说有点贵，能不能便宜
+- 问付款方式和交期
+
+语速正常，像真实客户。我说错了用【】指出。
+
+现在开始第一阶段，打招呼。`
+        };
+
+        // Week labels
+        const weekLabels = {
+            1: '第1周 | 慢速适应期 | Day 1-7',
+            2: '第2周 | 过渡期 | Day 8-14',
+            3: '第3周 | 实战期 | Day 15-21',
+            4: '第4周 | 综合期 | Day 22-28'
+        };
+
+        // Initialize
+        let checkedDays = JSON.parse(localStorage.getItem('checkedDays') || '[]');
+        let startDate = localStorage.getItem('startDate') || new Date().toISOString().split('T')[0];
+        localStorage.setItem('startDate', startDate);
+
+        function getCurrentDay() {
+            const start = new Date(startDate);
+            const today = new Date();
+            const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+            return Math.max(1, Math.min(30, diff));
+        }
+
+        function getCurrentWeek(day) {
+            if (day <= 7) return 1;
+            if (day <= 14) return 2;
+            if (day <= 21) return 3;
+            return 4;
+        }
+
+        function getTodaySentences(day) {
+            if (day > 20) return null; // No new sentences after day 20
+            const index = (day - 1) * 2;
+            return [sentences[index], sentences[index + 1]];
+        }
+
+        function updateStats() {
+            const currentDay = getCurrentDay();
+            document.getElementById('currentDay').textContent = currentDay;
+            document.getElementById('todayDayNumber').textContent = currentDay;
+
+            // Calculate streak
+            let streak = 0;
+            for (let i = currentDay; i >= 1; i--) {
+                if (checkedDays.includes(i)) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            document.getElementById('streak').textContent = streak;
+
+            // Update week label and prompt
+            const week = getCurrentWeek(currentDay);
+            document.getElementById('weekLabel').textContent = weekLabels[week];
+
+            const promptKey = 'week' + week;
+            document.getElementById('promptBox').textContent = prompts[promptKey];
+
+            // Update week progress
+            const weekStart = (week - 1) * 7 + 1;
+            const weekEnd = Math.min(week * 7, 30);
+            const weekDaysChecked = checkedDays.filter(d => d >= weekStart && d <= weekEnd).length;
+            const weekTotalDays = weekEnd - weekStart + 1;
+            document.getElementById('weekProgress').textContent = `${weekDaysChecked}/${weekTotalDays}`;
+            document.getElementById('weekProgressBar').style.width = `${(weekDaysChecked / weekTotalDays) * 100}%`;
+
+            // Update today's sentences
+            const todaySentences = getTodaySentences(currentDay);
+            if (todaySentences) {
+                const sentenceHtml = `${(currentDay - 1) * 2 + 1}. ${todaySentences[0]}<br>${(currentDay - 1) * 2 + 2}. ${todaySentences[1]}`;
+                document.getElementById('todaySentences').innerHTML = sentenceHtml;
+            } else {
+                document.getElementById('todaySentences').innerHTML = "今天复习之前背过的句子";
+            }
+
+            // Update task 3 based on week
+            if (week <= 2) {
+                document.getElementById('task3Time').textContent = '9:30-10:30 背句子+AI对话';
+                document.getElementById('task3Content').innerHTML = `
+                    <p style="margin-bottom: 10px;"><strong>第1-2周（30分钟AI对话）：</strong></p>
+                    <p style="margin-bottom: 10px;">• 9:30-9:50（20分钟）：背今天的2个句子<br>• 9:50-10:20（30分钟）：AI对话<br>• 10:20-10:30（10分钟）：回看录屏</p>
+
+                    <p style="margin-top: 15px; margin-bottom: 10px;"><strong>今天背这2句：</strong></p>
+                    <div class="sentence-box" id="todaySentences">${todaySentences ? `${(currentDay - 1) * 2 + 1}. ${todaySentences[0]}<br>${(currentDay - 1) * 2 + 2}. ${todaySentences[1]}` : '今天复习之前背过的句子'}</div>
+
+                    <p style="margin-top: 15px; margin-bottom: 10px;"><strong>AI对话Prompt：</strong></p>
+                    <div class="prompt-box" id="promptBox">${prompts[promptKey]}</div>
+                    <button class="btn" onclick="copyPrompt()">📋 复制Prompt</button>
+                `;
+            } else {
+                document.getElementById('task3Time').textContent = '9:30-10:30 背句子+AI对话';
+                document.getElementById('task3Content').innerHTML = `
+                    <p style="margin-bottom: 10px;"><strong>第3-4周（40分钟AI对话）：</strong></p>
+                    <p style="margin-bottom: 10px;">• 9:30-9:45（15分钟）：背今天的2个句子<br>• 9:45-10:25（40分钟）：AI对话<br>• 10:25-10:30（5分钟）：回看录屏</p>
+
+                    <p style="margin-top: 15px; margin-bottom: 10px;"><strong>今天背这2句：</strong></p>
+                    <div class="sentence-box" id="todaySentences">${todaySentences ? `${(currentDay - 1) * 2 + 1}. ${todaySentences[0]}<br>${(currentDay - 1) * 2 + 2}. ${todaySentences[1]}` : '今天复习之前背过的句子'}</div>
+
+                    <p style="margin-top: 15px; margin-bottom: 10px;"><strong>AI对话Prompt：</strong></p>
+                    <div class="prompt-box" id="promptBox">${prompts[promptKey]}</div>
+                    <button class="btn" onclick="copyPrompt()">📋 复制Prompt</button>
+                `;
+            }
+
+            // Update material hint
+            let materialHint = '';
+            if (currentDay <= 7) {
+                materialHint = '<strong>第1周材料：</strong>VOA慢速英语（' +
+                    (currentDay <= 3 ? '第一篇，Day 1-3' : '第二篇，Day 4-7') + '）';
+            } else if (currentDay <= 14) {
+                materialHint = '<strong>第2周材料：</strong>BBC 6 Minute English（' +
+                    (currentDay <= 10 ? '第一集，Day 8-10' : '第二集，Day 11-14') + '）';
+            } else if (currentDay <= 21) {
+                materialHint = '<strong>第3周材料：</strong>Business English Pod（' +
+                    (currentDay <= 17 ? '第一集，Day 15-17' : '第二集，Day 18-21') + '）';
+            } else {
+                materialHint = '<strong>第4周材料：</strong>回顾第2周Day 11-14的那集';
+            }
+            document.getElementById('materialHint').innerHTML = materialHint;
+        }
+
+        function createCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+
+            const currentDay = getCurrentDay();
+
+            for (let i = 1; i <= 30; i++) {
+                const day = document.createElement('div');
+                day.className = 'day';
+                if (checkedDays.includes(i)) day.classList.add('checked');
+                if (i === currentDay) day.classList.add('today');
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = i;
+                day.appendChild(dayNumber);
+
+                day.onclick = () => toggleDay(i);
+                calendar.appendChild(day);
+            }
+        }
+
+        function toggleDay(day) {
+            const index = checkedDays.indexOf(day);
+            if (index > -1) {
+                checkedDays.splice(index, 1);
+            } else {
+                checkedDays.push(day);
+            }
+            localStorage.setItem('checkedDays', JSON.stringify(checkedDays));
+            createCalendar();
+            updateStats();
+        }
+
+        function checkToday() {
+            const currentDay = getCurrentDay();
+            if (!checkedDays.includes(currentDay)) {
+                checkedDays.push(currentDay);
+                localStorage.setItem('checkedDays', JSON.stringify(checkedDays));
+                updateStats();
+                createCalendar();
+
+                const streak = document.getElementById('streak').textContent;
+                alert('✓ 打卡成功！Day ' + currentDay + ' 完成！\n\n' +
+                    '连续打卡：' + streak + ' 天\n\n' +
+                    '坚持下去，你会看到变化！');
+            } else {
+                alert('今天已经打卡过了！');
+            }
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('promptBox').textContent;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = promptText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                alert('✓ Prompt已复制！\n\n现在打开豆包/Kimi，粘贴进去就可以开始对话了。');
+            } catch (err) {
+                alert('复制失败，请手动复制上面的内容');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            if (tabName === 'today') {
+                document.getElementById('todayTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else if (tabName === 'calendar') {
+                document.getElementById('calendarTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            } else if (tabName === 'materials') {
+                document.getElementById('materialsTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[2].classList.add('active');
+            } else if (tabName === 'sentences') {
+                document.getElementById('sentencesTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[3].classList.add('active');
+            }
+        }
+
+        // Initialize on load
+        updateStats();
+        createCalendar();
+    </script>
+</body>
+</html>
